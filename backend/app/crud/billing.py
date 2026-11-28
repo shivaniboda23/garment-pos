@@ -572,6 +572,15 @@ def create_bill(
                     "receipt_sku":
                         variant.sku,
 
+                    "receipt_product_name":
+                        product.product_name,
+
+                    "receipt_size":
+                        variant.size,
+
+                    "receipt_color":
+                        variant.color,
+
                     "ordered_qty":
                         ordered_qty,
 
@@ -1105,6 +1114,21 @@ def create_bill(
                 receipt_sku=
                     row[
                         "receipt_sku"
+                    ],
+
+                receipt_product_name=
+                    row[
+                        "receipt_product_name"
+                    ],
+
+                receipt_size=
+                    row[
+                        "receipt_size"
+                    ],
+
+                receipt_color=
+                    row[
+                        "receipt_color"
                     ],
 
                 ordered_qty=

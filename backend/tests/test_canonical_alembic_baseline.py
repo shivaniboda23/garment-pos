@@ -127,16 +127,21 @@ class CanonicalAlembicBaselineTests(unittest.TestCase):
         self.assertEqual({CANONICAL_VERSIONS.resolve()}, configured_locations)
         self.assertNotIn(HISTORICAL_VERSIONS.resolve(), configured_locations)
 
-    def test_canonical_chain_has_one_root_and_receipt_snapshot_head(self) -> None:
+    def test_canonical_chain_has_one_root_and_latest_snapshot_head(self) -> None:
         config = Config(str(ALEMBIC_INI))
         scripts = ScriptDirectory.from_config(config)
         revisions = list(scripts.walk_revisions())
 
-        self.assertEqual(3, len(_canonical_files()))
-        self.assertEqual(3, len(revisions))
+        self.assertEqual(4, len(_canonical_files()))
+        self.assertEqual(4, len(revisions))
         revisions_by_id = {item.revision: item for item in revisions}
         self.assertEqual(
-            {"b1c27a4e6f0", FINANCIAL_INTEGRITY_REVISION, "c8f0a2d4e6b1"},
+            {
+                "b1c27a4e6f0",
+                FINANCIAL_INTEGRITY_REVISION,
+                "c8f0a2d4e6b1",
+                "d7b31a9c4e62",
+            },
             set(revisions_by_id),
         )
         self.assertIsNone(revisions_by_id["b1c27a4e6f0"].down_revision)
@@ -147,7 +152,11 @@ class CanonicalAlembicBaselineTests(unittest.TestCase):
         self.assertEqual(["b1c27a4e6f0"], scripts.get_bases())
         self.assertEqual(FINANCIAL_INTEGRITY_REVISION,
                          revisions_by_id["c8f0a2d4e6b1"].down_revision)
-        self.assertEqual(["c8f0a2d4e6b1"], scripts.get_heads())
+        self.assertEqual(
+            "c8f0a2d4e6b1",
+            revisions_by_id["d7b31a9c4e62"].down_revision,
+        )
+        self.assertEqual(["d7b31a9c4e62"], scripts.get_heads())
 
     def test_historical_migrations_match_commit_524f768(self) -> None:
         actual_files = {
@@ -156,7 +165,9 @@ class CanonicalAlembicBaselineTests(unittest.TestCase):
         self.assertEqual(set(HISTORICAL_MIGRATION_HASHES), actual_files)
         for filename, expected_hash in HISTORICAL_MIGRATION_HASHES.items():
             with self.subTest(filename=filename):
-                content = (HISTORICAL_VERSIONS / filename).read_bytes()
+                content = (
+                    HISTORICAL_VERSIONS / filename
+                ).read_bytes().replace(b"\r\n", b"\n")
                 self.assertEqual(expected_hash, hashlib.sha256(content).hexdigest().upper())
 
     def test_migration_is_self_contained(self) -> None:

@@ -1,3 +1,4 @@
+from datetime import datetime
 from decimal import Decimal
 from typing import List, Optional
 
@@ -271,6 +272,9 @@ class BillItemResponse(BaseModel):
     ] = None
 
     receipt_sku: Optional[str] = None
+    receipt_product_name: Optional[str] = None
+    receipt_size: Optional[str] = None
+    receipt_color: Optional[str] = None
 
     product_id: Optional[
         int
@@ -334,6 +338,21 @@ class PaymentResponse(BaseModel):
 # BILL RESPONSE
 # ==========================================================
 
+class BillReceivableResponse(BaseModel):
+    """Read-only current balance from customer_receivable; invoice totals stay original."""
+
+    original_total: Decimal
+    payments: Decimal
+    completed_returns: Decimal
+    effective_obligation: Decimal
+    due: Decimal
+    refundable_entitlement: Decimal
+    payment_status: str
+
+    class Config:
+        from_attributes = True
+
+
 class BillResponse(BaseModel):
 
     id: int
@@ -369,6 +388,12 @@ class BillResponse(BaseModel):
     remarks: Optional[
         str
     ]
+
+    created_at: Optional[datetime] = None
+
+    # Populated by the detail endpoint only. Older/list/create responses remain
+    # compatible without querying the receivable service for every listed bill.
+    receivable: Optional[BillReceivableResponse] = None
 
     items: List[
         BillItemResponse
