@@ -21,8 +21,11 @@ from app.dependencies import (
 
 from app.schemas.billing import (
     BillCreate,
+    BillReceivableResponse,
     BillResponse,
 )
+
+from app.services.customer_receivable import get_bill_receivable
 
 
 router = APIRouter(
@@ -139,4 +142,15 @@ def bill_details(
             detail="Bill not found.",
         )
 
-    return bill
+    # Build a response, never mutate the stored invoice or payment history.
+    response = BillResponse.model_validate(bill)
+    try:
+        state = get_bill_receivable(db=db, shop_id=current_user.shop_id, bill=bill)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail="Bill financial history could not be verified.",
+        ) from exc
+    response.receivable = BillReceivableResponse.model_validate(state)
+    response.payment_status = state.payment_status
+    return response

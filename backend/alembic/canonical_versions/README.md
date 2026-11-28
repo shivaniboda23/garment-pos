@@ -81,5 +81,12 @@ Revision `c8f0a2d4e6b1` adds nullable customer name/phone columns on bills and
 a nullable SKU column on bill items. Bills created after this revision capture
 those values in the billing transaction. Existing bills remain NULL; their
 original customer or catalog values cannot be safely inferred from current
-records. Rehearse the additive migration on staging before deployment. Do not
-run the canonical root against an existing database.
+records.
+
+Revision `d7b31a9c4e62` adds nullable product name, size, and colour columns
+to bill items. New bills capture the values from the Product and ProductVariant
+records already fetched during bill creation. Older bill items remain NULL; no
+catalog-based backfill is safe. This historical snapshot migration is
+intentionally irreversible, so its columns must not be removed by downgrade.
+Rehearse additive migrations on staging before deployment. Do not run the
+canonical root against an existing database.

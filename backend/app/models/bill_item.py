@@ -37,8 +37,11 @@ class BillItem(Base):
         nullable=False,
     )
 
-    # Keep the code sold even if the product catalog changes later.
+    # Keep item identity as sold even if the catalog changes later.
     receipt_sku = Column(String(100), nullable=True)
+    receipt_product_name = Column(String(200), nullable=True)
+    receipt_size = Column(String(20), nullable=True)
+    receipt_color = Column(String(50), nullable=True)
 
     # -----------------------------
     # Ordered Quantity
